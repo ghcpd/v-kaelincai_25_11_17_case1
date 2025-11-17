@@ -1,0 +1,39 @@
+[
+  {
+    "id": "tc1_normal_email",
+    "description": "Normal email notification",
+    "input": {"action":"send_notification","user_id":"u1","channel":"email","payload":{"subject":"Hello","text":"World"}},
+    "expected": {"status":"queued"}
+  },
+  {
+    "id": "tc2_multi_channel",
+    "description": "Send multiple channels",
+    "input": [
+      {"action":"send_notification","user_id":"u2","channel":"sms","payload":{"text":"Hello"}},
+      {"action":"send_notification","user_id":"u2","channel":"email","payload":{"subject":"Howdy","text":"Cowboy"}},
+      {"action":"send_notification","user_id":"u2","channel":"websocket","payload":{"event":"ping"}}
+    ],
+    "expected": {"status":"queued"}
+  },
+  {
+    "id": "tc3_malformed",
+    "description": "Malformed payload; missing channel",
+    "input": {"action":"send_notification","user_id":"u3","payload":{"text":"No channel"}},
+    "expected": {"status":"error"}
+  },
+  {
+    "id": "tc4_duplicate",
+    "description": "Duplicate notification id for idempotence",
+    "input": [
+      {"action":"send_notification","user_id":"u4","channel":"email","payload":{"subject":"Dup","text":"A"}, "notification_id":"dup1"},
+      {"action":"send_notification","user_id":"u4","channel":"email","payload":{"subject":"Dup","text":"A"}, "notification_id":"dup1"}
+    ],
+    "expected": {"status":"queued","idempotent":true}
+  },
+  {
+    "id": "tc5_failures",
+    "description": "Channel failures (simulate email server timeout)",
+    "input": {"action":"send_notification","user_id":"u5","channel":"email","payload":{"subject":"Fail","text":"Sim"}},
+    "expected": {"status":"queued","retries":true}
+  }
+]
