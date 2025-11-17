@@ -1,0 +1,5 @@
+standard_notification | pre_queue=0 | post_queue=0 | notifications=1 | processed=1
+multi_channel_routing | pre_queue=0 | post_queue=0 | notifications=3 | processed=3
+high_throughput_load | pre_queue=0 | post_queue=0 | notifications=5200 | processed=5200
+malformed_inputs | pre_queue=0 | post_queue=0 | notifications=1 | processed=0
+channel_failure_and_dedup | pre_queue=0 | post_queue=0 | notifications=2 | processed=1

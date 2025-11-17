@@ -1,0 +1,10 @@
+{
+  "baseline_notifications": 5206,
+  "refactored_notifications": 5205,
+  "baseline_avg_latency_ms": 1.7242915713690905,
+  "refactored_avg_latency_ms": 12.187151171403018,
+  "refactored_dead_letter": 2,
+  "refactored_retries": 6,
+  "baseline_successful_cases": 3,
+  "refactored_successful_cases": 2
+}
