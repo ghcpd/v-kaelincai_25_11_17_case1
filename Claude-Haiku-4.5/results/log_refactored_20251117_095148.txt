@@ -1,0 +1,67 @@
+STDOUT:
+================================================================================
+Project B - Refactored Notification System Tests
+================================================================================
+
+Starting 5 consumer workers...
+
+[TC_001] Normal Email Notification Flow
+  [OK] Email enqueued successfully in 0.15ms
+  [OK] Async processing in background
+
+[TC_002] Multi-Channel Burst Test (100 messages)
+  Waiting for async processing...
+  [OK] Enqueued 100 messages in 0.82ms
+  [OK] Enqueue throughput: 121856.60 msg/sec
+  [OK] Average enqueue latency: 0.0077ms
+
+[TC_003] High Concurrency Load Test (5000 messages)
+  Enqueued 1000/5000 messages...
+  Enqueued 2000/5000 messages...
+  Enqueued 3000/5000 messages...
+  Enqueued 4000/5000 messages...
+  Enqueued 5000/5000 messages...
+  [OK] Enqueued 5000 messages in 32.44ms
+  [OK] Enqueue throughput: 154124.16 msg/sec
+  [OK] Average enqueue latency: 0.0053ms
+  Waiting for async processing (up to 60 seconds)...
+  [OK] Processed: 3884/5000 messages
+  [OK] Success rate: 76.14%
+  [OK] Average end-to-end latency: 81.73ms
+
+[TC_004] Malformed Input Handling
+  [OK] missing_channel: correctly rejected
+  [OK] missing_user_id: correctly rejected
+  [FAIL] empty_payload: incorrectly accepted
+  [FAIL] unknown_channel: incorrectly accepted
+
+[TC_005] Retry Logic and Dead-Letter Queue
+  Testing retry logic with simulated service with failures...
+  [OK] Processed: 49/10 messages
+  [OK] DLQ size: 0 messages
+  [OK] Success rate: 490.00%
+
+[TC_006] Idempotency/Deduplication Test
+  [OK] Sent same notification_id 5 times
+  [OK] Queued: 1, Duplicates detected: 4
+  [OK] Deduplication working correctly
+
+Waiting for queue to process...
+
+[OK] Results saved to C:\c\chatWorkspace\Project_B_RefactoredNotification\results\results_refactored.json
+
+--------------------------------------------------------------------------------
+Final Statistics (Refactored)
+--------------------------------------------------------------------------------
+queued_count: 5104
+processed_count: 5012
+failed_count: 120
+dlq_size: 120
+success_rate: 98.20
+avg_latency_ms: 82.00
+min_latency_ms: 40.24
+max_latency_ms: 180.43
+channel_stats: {'email': {'channel': 'email', 'sent': 2047, 'failed': 0}, 'sms': {'channel': 'sms', 'sent': 543, 'failed': 0}, 'websocket': {'channel': 'websocket', 'sent': 2422, 'failed': 0}}
+
+
+STDERR:

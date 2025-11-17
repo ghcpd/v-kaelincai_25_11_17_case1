@@ -1,0 +1,50 @@
+STDOUT:
+================================================================================
+Project A - Baseline Notification System Tests
+================================================================================
+
+[TC_001] Normal Email Notification Flow
+  [OK] Email sent successfully in 100.41ms
+
+[TC_002] Multi-Channel Burst Test (100 messages)
+  [OK] Processed 100 messages in 10050.26ms
+  [OK] Success rate: 100.00%
+  [OK] Throughput: 9.95 msg/sec
+
+[TC_003] High Concurrency Load Test (5000 messages)
+  Processed 1000/1000 messages...
+  [OK] Processed 1000 messages in 99779.42ms
+  [OK] Success rate: 100.00%
+  [OK] Throughput: 10.02 msg/sec
+  [OK] Average latency: 99.76ms
+  [WARN] Synchronous processing limits throughput significantly
+
+[TC_004] Malformed Input Handling
+  [OK] missing_channel: correctly rejected
+  [OK] missing_user_id: correctly rejected
+  [OK] empty_payload: correctly rejected
+  [OK] unknown_channel: correctly rejected
+
+[TC_005] Channel Failure Simulation
+  Testing with simulated channel failures...
+  [OK] Channel failure handling: 100.00% success rate
+
+[TC_006] Idempotency/Deduplication Test
+  [OK] Sent same notification_id 5 times, processed 5 times
+  [INFO] Baseline system has NO deduplication, so all 5 were processed
+
+[OK] Results saved to c:\c\chatWorkspace\Project_A_BaselineNotification\results\results_baseline.json
+
+--------------------------------------------------------------------------------
+Final Statistics (Baseline)
+--------------------------------------------------------------------------------
+total_processed: 1106
+total_failed: 4
+success_rate: 99.64
+avg_latency_ms: 99.82
+email_sent: 361
+sms_sent: 365
+websocket_sent: 380
+
+
+STDERR:

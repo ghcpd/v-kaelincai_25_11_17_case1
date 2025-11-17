@@ -1,0 +1,20 @@
+STDOUT:
+================================================================================
+Project A - Baseline Notification System Tests
+================================================================================
+
+[TC_001] Normal Email Notification Flow
+
+
+STDERR:
+Traceback (most recent call last):
+  File "C:\c\chatWorkspace\Project_A_BaselineNotification\tests\test_baseline.py", line 358, in <module>
+    runner.run_all_tests()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\c\chatWorkspace\Project_A_BaselineNotification\tests\test_baseline.py", line 44, in run_all_tests
+    self._test_normal_email_flow()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\c\chatWorkspace\Project_A_BaselineNotification\tests\test_baseline.py", line 96, in _test_normal_email_flow
+    print(f"  \u2713 Email sent successfully in {elapsed_ms:.2f}ms")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2713' in position 2: illegal multibyte sequence

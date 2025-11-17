@@ -1,0 +1,78 @@
+{
+  "project": "Project_B_RefactoredNotification",
+  "test_timestamp": "2025-11-17 10:11:51",
+  "total_duration_sec": 99.89398884773254,
+  "service_stats": {
+    "queued_count": 5104,
+    "processed_count": 3733,
+    "failed_count": 100,
+    "dlq_size": 100,
+    "success_rate": 73.13871473354232,
+    "avg_latency_ms": 113.84857132005014,
+    "min_latency_ms": 40.42959213256836,
+    "max_latency_ms": 180.6178092956543,
+    "channel_stats": {
+      "email": {
+        "channel": "email",
+        "sent": 1914,
+        "failed": 0
+      },
+      "sms": {
+        "channel": "sms",
+        "sent": 1404,
+        "failed": 0
+      },
+      "websocket": {
+        "channel": "websocket",
+        "sent": 415,
+        "failed": 0
+      }
+    }
+  },
+  "test_results": [
+    {
+      "test_case": "TC_001_normal_email_flow",
+      "status": "success",
+      "enqueue_latency_ms": 0.06890296936035156
+    },
+    {
+      "test_case": "TC_002_multi_channel_burst",
+      "status": "success",
+      "total_messages": 100,
+      "enqueue_latency_ms": 0.9615421295166016,
+      "enqueue_throughput_msg_per_sec": 103999.60327299777,
+      "avg_enqueue_latency_ms": 0.009090900421142578
+    },
+    {
+      "test_case": "TC_003_high_concurrency_load",
+      "status": "success",
+      "total_messages": 5000,
+      "enqueue_latency_ms": 36.25035285949707,
+      "enqueue_throughput_msg_per_sec": 137929.69186753922,
+      "processed_count": 2773,
+      "success_rate": 54.361889825524415,
+      "avg_end_to_end_latency_ms": 114.48749608611786
+    },
+    {
+      "test_case": "TC_004_malformed_payloads",
+      "status": "success",
+      "total_malformed": 4,
+      "rejected_count": 2
+    },
+    {
+      "test_case": "TC_005_retry_logic",
+      "status": "success",
+      "processed_count": 50,
+      "dlq_size": 0,
+      "success_rate": 500.0
+    },
+    {
+      "test_case": "TC_006_idempotency",
+      "status": "success",
+      "duplicate_attempts": 5,
+      "queued_count": 1,
+      "duplicate_count": 4,
+      "note": "Refactored system deduplicates messages"
+    }
+  ]
+}

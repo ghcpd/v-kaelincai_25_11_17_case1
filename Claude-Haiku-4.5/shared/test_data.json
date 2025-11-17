@@ -1,0 +1,233 @@
+[
+  {
+    "test_case_id": "TC_001_normal_email_flow",
+    "test_name": "Normal Email Notification Flow",
+    "description": "Standard email notification dispatch: enqueue → route → send",
+    "request": {
+      "action": "send_notification",
+      "user_id": "u1",
+      "channel": "email",
+      "notification_id": "n_001",
+      "payload": {
+        "email": "user@example.com",
+        "subject": "Welcome",
+        "text": "Welcome to our platform!"
+      }
+    },
+    "expected_output": {
+      "status": "queued",
+      "notification_id": "n_001"
+    },
+    "acceptance_criteria": {
+      "enqueue_latency_threshold_ms": 10,
+      "end_to_end_latency_threshold_ms": 150,
+      "max_retries": 3,
+      "delivery_order": "fifo"
+    }
+  },
+  {
+    "test_case_id": "TC_002_multi_channel_burst",
+    "test_name": "Multi-Channel Burst Test",
+    "description": "Multiple concurrent notifications across email, SMS, WebSocket channels",
+    "request_template": {
+      "action": "send_notification",
+      "user_id": "u{user_id}",
+      "notification_id": "n_{notification_seq}",
+      "payload": {
+        "email": "user{user_id}@example.com",
+        "phone": "+1234567890{user_id}",
+        "client_id": "client_{user_id}",
+        "subject": "Notification",
+        "text": "You have a new message",
+        "message": "New message body"
+      }
+    },
+    "channel_distribution": {
+      "email": 0.4,
+      "sms": 0.3,
+      "websocket": 0.3
+    },
+    "burst_count": 100,
+    "acceptance_criteria": {
+      "minimum_throughput_msg_per_sec": 100,
+      "max_average_latency_ms": 200,
+      "max_dropped_messages": 0
+    }
+  },
+  {
+    "test_case_id": "TC_003_high_concurrency_load",
+    "test_name": "High Concurrency Load Test (5000 msg/s)",
+    "description": "Sustained high-throughput test with 5000 messages per second",
+    "burst_count": 5000,
+    "concurrency_level": 50,
+    "message_duration_sec": 10,
+    "channel_distribution": {
+      "email": 0.4,
+      "sms": 0.3,
+      "websocket": 0.3
+    },
+    "acceptance_criteria": {
+      "minimum_throughput_msg_per_sec": 5000,
+      "max_average_latency_ms": 150,
+      "max_p99_latency_ms": 300,
+      "success_rate_percent": 99.5
+    }
+  },
+  {
+    "test_case_id": "TC_004_malformed_payloads",
+    "test_name": "Malformed Input Handling",
+    "description": "Edge cases: missing fields, deep nesting, corrupted metadata, non-string types",
+    "test_cases": [
+      {
+        "name": "Missing channel field",
+        "request": {
+          "action": "send_notification",
+          "user_id": "u_malformed_1",
+          "payload": {"message": "test"}
+        },
+        "expected_status": "failed",
+        "expected_error_type": "validation_error"
+      },
+      {
+        "name": "Missing user_id",
+        "request": {
+          "action": "send_notification",
+          "channel": "email",
+          "payload": {"email": "user@example.com"}
+        },
+        "expected_status": "failed",
+        "expected_error_type": "validation_error"
+      },
+      {
+        "name": "Empty payload",
+        "request": {
+          "action": "send_notification",
+          "user_id": "u_malformed_2",
+          "channel": "email",
+          "payload": {}
+        },
+        "expected_status": "failed",
+        "expected_error_type": "validation_error"
+      },
+      {
+        "name": "Invalid JSON in metadata",
+        "request": {
+          "action": "send_notification",
+          "user_id": "u_malformed_3",
+          "channel": "email",
+          "payload": {
+            "email": "user@example.com",
+            "metadata": "{invalid json}"
+          }
+        },
+        "expected_status": "failed",
+        "expected_error_type": "validation_error"
+      },
+      {
+        "name": "Deep nested payload",
+        "request": {
+          "action": "send_notification",
+          "user_id": "u_malformed_4",
+          "channel": "email",
+          "payload": {
+            "email": "user@example.com",
+            "subject": "Test",
+            "text": "Test",
+            "nested": {
+              "level1": {
+                "level2": {
+                  "level3": {
+                    "level4": {
+                      "level5": "deeply nested value"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expected_status": "sent",
+        "note": "Should handle complex nested structures"
+      },
+      {
+        "name": "Non-string metadata",
+        "request": {
+          "action": "send_notification",
+          "user_id": "u_malformed_5",
+          "channel": "email",
+          "payload": {
+            "email": "user@example.com",
+            "subject": "Test",
+            "text": "Test",
+            "metadata": {
+              "retry_count": 5,
+              "priority": 3.14,
+              "flags": [true, false, true]
+            }
+          }
+        },
+        "expected_status": "sent",
+        "note": "Should handle non-string metadata types"
+      },
+      {
+        "name": "Unknown channel",
+        "request": {
+          "action": "send_notification",
+          "user_id": "u_malformed_6",
+          "channel": "invalid_channel",
+          "payload": {"message": "test"}
+        },
+        "expected_status": "failed",
+        "expected_error_type": "channel_error"
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC_005_channel_failures",
+    "test_name": "Channel Failure Simulation",
+    "description": "Simulate email timeout, SMS rate limiting, WebSocket connection errors",
+    "failure_scenarios": [
+      {
+        "name": "Email SMTP timeout",
+        "channel": "email",
+        "failure_mode": "timeout",
+        "failure_rate": 0.2,
+        "max_retries": 3,
+        "expected_dlq_messages": "all_failed_after_retries"
+      },
+      {
+        "name": "SMS provider rate limiting",
+        "channel": "sms",
+        "failure_mode": "rate_limited",
+        "failure_rate": 0.3,
+        "max_retries": 3,
+        "retry_backoff_ms": 100,
+        "expected_dlq_messages": "all_failed_after_retries"
+      },
+      {
+        "name": "WebSocket transient errors",
+        "channel": "websocket",
+        "failure_mode": "transient_error",
+        "failure_rate": 0.1,
+        "max_retries": 3,
+        "expected_dlq_messages": "none_if_retry_succeeds"
+      },
+      {
+        "name": "Multi-channel mixed failures",
+        "channels": ["email", "sms", "websocket"],
+        "failure_rates": [0.1, 0.2, 0.05],
+        "expected_behavior": "retry_and_dlq_on_exhaustion"
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC_006_idempotency_deduplication",
+    "test_name": "Message Deduplication (Idempotency)",
+    "description": "Send duplicate notification_ids and verify only one delivery",
+    "duplicate_notification_id": "n_dedup_test",
+    "duplicate_count": 5,
+    "assertion": "Only 1 message delivered despite 5 sends with same notification_id",
+    "expected_deliveries": 1,
+    "test_duration_sec": 10
+  }
+]
