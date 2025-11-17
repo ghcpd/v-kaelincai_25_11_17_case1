@@ -1,0 +1,1 @@
+"""Baseline synchronous notification package."""

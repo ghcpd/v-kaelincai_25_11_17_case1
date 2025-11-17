@@ -1,0 +1,261 @@
+[
+  {
+    "name": "standard_email_dispatch",
+    "description": "Single email notification flowing through enqueue -> process -> deliver.",
+    "initial_state": {
+      "queue_depth": 0,
+      "cached_users": ["u1"],
+      "dedup_cache": []
+    },
+    "network": {
+      "email": {
+        "latency_ms": 35,
+        "failure_pattern": []
+      }
+    },
+    "payloads": [
+      {
+        "action": "send_notification",
+        "notification_id": "n_standard",
+        "user_id": "u1",
+        "channels": ["email"],
+        "payload": {
+          "subject": "Hello",
+          "text": "World"
+        },
+        "metadata": {
+          "priority": "normal"
+        }
+      }
+    ],
+    "expected_flow": {
+      "states": ["queued", "processed", "delivered"],
+      "max_end_to_end_ms": 150,
+      "expected_retries": 0,
+      "expect_dead_letter": false,
+      "min_throughput_per_s": 1000
+    }
+  },
+  {
+    "name": "multi_channel_broadcast",
+    "description": "Parallel routing to email, sms, and websocket adapters.",
+    "initial_state": {
+      "queue_depth": 2,
+      "cached_users": ["u2"],
+      "dedup_cache": []
+    },
+    "network": {
+      "email": {
+        "latency_ms": 60,
+        "failure_pattern": []
+      },
+      "sms": {
+        "latency_ms": 40,
+        "failure_pattern": []
+      },
+      "websocket": {
+        "latency_ms": 15,
+        "failure_pattern": []
+      }
+    },
+    "payloads": [
+      {
+        "action": "send_notification",
+        "notification_id": "n_multi",
+        "user_id": "u2",
+        "channels": ["email", "sms", "websocket"],
+        "payload": {
+          "title": "System update",
+          "body": "Rolling deployment in progress"
+        },
+        "metadata": {
+          "priority": "high",
+          "nested": {
+            "deep": {
+              "level": "info"
+            }
+          }
+        }
+      }
+    ],
+    "expected_flow": {
+      "states": ["queued", "processed", "delivered"],
+      "max_end_to_end_ms": 120,
+      "expected_retries": 0,
+      "expect_dead_letter": false,
+      "min_throughput_per_s": 1500
+    }
+  },
+  {
+    "name": "high_concurrency_load",
+    "description": "Synthetic 5K msg/s spike to validate throughput and ordering.",
+    "initial_state": {
+      "queue_depth": 5,
+      "cached_users": ["u_load"],
+      "dedup_cache": []
+    },
+    "network": {
+      "email": {
+        "latency_ms": 5,
+        "failure_pattern": []
+      }
+    },
+    "payload_template": {
+      "action": "send_notification",
+      "user_id": "u_load",
+      "channels": ["email"],
+      "payload": {
+        "subject": "Burst",
+        "text": "Performance test payload"
+      },
+      "metadata": {
+        "priority": "burst",
+        "batch": true
+      }
+    },
+    "bulk_count": 5000,
+    "expected_flow": {
+      "states": ["queued", "processed", "delivered"],
+      "max_end_to_end_ms": 150,
+      "expected_retries": 0,
+      "expect_dead_letter": false,
+      "min_throughput_per_s": 10000
+    }
+  },
+  {
+    "name": "channel_failures_and_retry",
+    "description": "Email adapter experiences timeouts forcing retries and DLQ fallback.",
+    "initial_state": {
+      "queue_depth": 1,
+      "cached_users": ["u_retry"],
+      "dedup_cache": []
+    },
+    "network": {
+      "email": {
+        "latency_ms": 120,
+        "failure_pattern": ["timeout", "timeout", "recover"]
+      }
+    },
+    "payloads": [
+      {
+        "action": "send_notification",
+        "notification_id": "n_retry",
+        "user_id": "u_retry",
+        "channels": ["email"],
+        "payload": {
+          "subject": "Important",
+          "text": "Retry test"
+        },
+        "metadata": {
+          "priority": "high",
+          "attempt": 1
+        }
+      }
+    ],
+    "expected_flow": {
+      "states": ["queued", "processed", "retried", "delivered"],
+      "max_end_to_end_ms": 250,
+      "expected_retries": 2,
+      "expect_dead_letter": false,
+      "min_throughput_per_s": 500
+    }
+  },
+  {
+    "name": "malformed_payloads",
+    "description": "Missing channel and corrupted metadata to ensure validation paths.",
+    "initial_state": {
+      "queue_depth": 0,
+      "cached_users": [],
+      "dedup_cache": []
+    },
+    "network": {
+      "email": {
+        "latency_ms": 10,
+        "failure_pattern": []
+      }
+    },
+    "payloads": [
+      {
+        "action": "send_notification",
+        "notification_id": "n_bad1",
+        "user_id": "u_bad",
+        "channels": [],
+        "payload": {
+          "subject": "Missing channel",
+          "text": "Should fail"
+        },
+        "metadata": {}
+      },
+      {
+        "action": "send_notification",
+        "notification_id": "n_bad2",
+        "user_id": "u_bad",
+        "channels": ["email"],
+        "payload": {
+          "subject": "Corrupted metadata",
+          "text": "bad metadata"
+        },
+        "metadata": {
+          "encoded": "{unclosed"
+        }
+      }
+    ],
+    "expected_flow": {
+      "states": ["rejected"],
+      "max_end_to_end_ms": 50,
+      "expected_retries": 0,
+      "expect_dead_letter": false,
+      "min_throughput_per_s": 500
+    }
+  },
+  {
+    "name": "idempotency_duplicate_ids",
+    "description": "Duplicate notification IDs arrive back-to-back and must be deduplicated.",
+    "initial_state": {
+      "queue_depth": 3,
+      "cached_users": ["u_dupe"],
+      "dedup_cache": ["n_dupe"]
+    },
+    "network": {
+      "sms": {
+        "latency_ms": 45,
+        "failure_pattern": []
+      }
+    },
+    "payloads": [
+      {
+        "action": "send_notification",
+        "notification_id": "n_dupe",
+        "user_id": "u_dupe",
+        "channels": ["sms"],
+        "payload": {
+          "subject": "Duplicate",
+          "text": "first"
+        },
+        "metadata": {
+          "priority": "normal"
+        }
+      },
+      {
+        "action": "send_notification",
+        "notification_id": "n_dupe",
+        "user_id": "u_dupe",
+        "channels": ["sms"],
+        "payload": {
+          "subject": "Duplicate",
+          "text": "second"
+        },
+        "metadata": {
+          "priority": "normal"
+        }
+      }
+    ],
+    "expected_flow": {
+      "states": ["queued", "deduplicated"],
+      "max_end_to_end_ms": 80,
+      "expected_retries": 0,
+      "expect_dead_letter": false,
+      "min_throughput_per_s": 1200
+    }
+  }
+]
