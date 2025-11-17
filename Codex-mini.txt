@@ -1,0 +1,15 @@
+Implementation
+
+Captured the synchronous baseline controller that validates requests, records notification rows, and immediately calls channel adapters with optional simulation hooks, as implemented in Project_A_BaselineNotification/notification_service.py (line 56), to mirror the original blocking flow while still allowing inspection of processed events.
+Built the modular async pipeline so NotificationService (see Project_B_RefactoredNotification/services/notification_service.py (line 23)) enqueues deduplicated messages, retries failed deliveries, and feeds multiple consumer tasks; the integration harness honors NOTIFY_CONCURRENCY (see Project_B_RefactoredNotification/tests/integration.py (line 105)) and routes through MessageRouter/channel adapters to keep the logic decoupled.
+Defined structured scenarios in test_data.json (line 3) through test_data.json (line 59) (standard dispatch, multi-channel, high throughput, malformed payloads, and failure/dedup), documented execution guidance plus orchestration scripts (run_all.sh (line 1)) in README.md (line 3), and added generate_reports.py (line 1) to produce the aggregated output files (results/combined_results.json (line 1) and the comparison summary in compare_report.md (line 5)/compare_report.md (line 10)).
+Testing
+
+cd Project_A_BaselineNotification && python -m pytest tests/unit_tests.py followed by cd Project_A_BaselineNotification && python tests/integration.py to validate the synchronous controller, even though the bundled run_tests.sh uses pytest directly (not available in this PowerShell session).
+cd Project_B_RefactoredNotification && python -m pytest tests/unit_tests.py and cd Project_B_RefactoredNotification && python tests/integration.py to exercise dedup, retry, routing, and the async consumer pipeline.
+python generate_reports.py at the repo root to refresh results/combined_results.json and compare_report.md after the manual execution sequence.
+run_all.sh (line 1) is still the canonical orchestrator, but the bash-based script couldn’t run in this Windows PowerShell environment, so I executed the subcommands manually before regenerating the comparison artifacts.
+Next steps
+
+Run ./run_all.sh (or port it to PowerShell) once a bash-compatible shell is available to reproduce these results via the automated orchestration.
+Swap the in-memory queue with a Redis Stream/Kafka/RabbitMQ client and wire the adapters to real providers so the same test harness validates latency, throughput, and DLQ behavior against production-grade systems.

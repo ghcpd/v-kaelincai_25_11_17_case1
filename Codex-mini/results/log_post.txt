@@ -1,0 +1,5 @@
+standard_notification: processed=1 dead_letter=0
+multi_channel_routing: processed=3 dead_letter=1
+high_throughput_load: processed=5200 dead_letter=0
+malformed_inputs: processed=0 dead_letter=0
+channel_failure_and_dedup: processed=1 dead_letter=1

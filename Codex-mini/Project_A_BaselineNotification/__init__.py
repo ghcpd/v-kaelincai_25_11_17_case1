@@ -1,0 +1,1 @@
+"""Baseline notification package placeholder."""

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "standard_notification",
+    "description": "Valid notification enqueued -> channel adapter sends with minimal delay.",
+    "initial_state": {
+      "queues": "empty",
+      "cache": "none"
+    },
+    "input": {
+      "action": "send_notification",
+      "user_id": "u1",
+      "channel": "email",
+      "payload": {
+        "subject": "Welcome",
+        "text": "Hello from baseline"
+      },
+      "metadata": {
+        "source": "api.gateway"
+      }
+    },
+    "simulation": {
+      "email": {
+        "delay_ms": 20
+      }
+    },
+    "expected": {
+      "state_flow": ["queued", "processed", "delivered"],
+      "latency_threshold_ms": 150,
+      "queue_status": "empty"
+    }
+  },
+  {
+    "id": "multi_channel_routing",
+    "description": "Same request is sent using multiple channels to ensure router dispatches adapters.",
+    "initial_state": {
+      "queues": "empty",
+      "cache": "no dup"
+    },
+    "input": {
+      "action": "send_notification",
+      "user_id": "u2",
+      "payload": {
+        "text": "Multi-channel alert"
+      }
+    },
+    "channels": ["email", "sms", "websocket"],
+    "simulation": {
+      "sms": {
+        "delay_ms": 10
+      }
+    },
+    "expected": {
+      "channels": ["sms"],
+      "ordered_delivery": true,
+      "latency_threshold_ms": 120
+    }
+  },
+  {
+    "id": "high_throughput_load",
+    "description": "Flood the pipeline to certify throughput and shared metrics under concurrency.",
+    "initial_state": {
+      "queues": "empty",
+      "workers": 4
+    },
+    "input": {
+      "action": "send_notification",
+      "user_id": "u3",
+      "channel": "websocket",
+      "payload": {
+        "text": "Stream update"
+      }
+    },
+    "bulk_count": 5200,
+    "burst_delay_sec": 0,
+    "simulation": {
+      "websocket": {
+        "delay_ms": 1
+      }
+    },
+    "expected": {
+      "throughput_req": ">=5000/sec",
+      "latency_threshold_ms": 150
+    }
+  },
+  {
+    "id": "malformed_inputs",
+    "description": "Missing channel and corrupted metadata must surface validation failure.",
+    "initial_state": {
+      "queues": "pristine",
+      "metadata_cache": "none"
+    },
+    "input": {
+      "action": "send_notification",
+      "user_id": "u4",
+      "payload": {
+        "text": "broken payload"
+      }
+    },
+    "expected": {
+      "validation_error": "Missing required field channel"
+    }
+  },
+  {
+    "id": "channel_failure_and_dedup",
+    "description": "Simulate SMTP timeout and ensure retry, DLQ, and dedup idempotency.",
+    "initial_state": {
+      "queues": "empty",
+      "dedup_cache": "clean"
+    },
+    "input": {
+      "action": "send_notification",
+      "user_id": "u5",
+      "channel": "email",
+      "payload": {
+        "subject": "Timeout alert",
+        "text": "Critical alert"
+      }
+    },
+    "notification_ids": ["failure-id", "failure-id"],
+    "simulation": {
+      "email": {
+        "fail": true,
+        "delay_ms": 10
+      }
+    },
+    "expected": {
+      "retry_attempts": 3,
+      "dead_letter": true,
+      "dedup": true
+    }
+  }
+]
