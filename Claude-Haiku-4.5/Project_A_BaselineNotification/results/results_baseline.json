@@ -1,0 +1,57 @@
+{
+  "project": "Project_A_BaselineNotification",
+  "test_timestamp": "2025-11-17 10:10:10",
+  "total_duration_sec": 120.48385238647461,
+  "controller_stats": {
+    "total_processed": 1106,
+    "total_failed": 4,
+    "success_rate": 99.63963963963964,
+    "avg_latency_ms": 99.82060782517058,
+    "email_sent": 361,
+    "sms_sent": 365,
+    "websocket_sent": 380
+  },
+  "test_results": [
+    {
+      "test_case": "TC_001_normal_email_flow",
+      "status": "success",
+      "latency_ms": 100.40903091430664
+    },
+    {
+      "test_case": "TC_002_multi_channel_burst",
+      "status": "success",
+      "total_messages": 100,
+      "success_count": 100,
+      "latency_ms": 10050.262689590454,
+      "throughput_msg_per_sec": 9.949988680751087
+    },
+    {
+      "test_case": "TC_003_high_concurrency_load",
+      "status": "success",
+      "total_messages": 1000,
+      "success_count": 1000,
+      "success_rate": 100.0,
+      "latency_ms": 99779.42085266113,
+      "throughput_msg_per_sec": 10.02210667745452,
+      "avg_latency_ms": 99.76074194908142
+    },
+    {
+      "test_case": "TC_004_malformed_payloads",
+      "status": "success",
+      "total_malformed": 4,
+      "rejected_count": 4
+    },
+    {
+      "test_case": "TC_005_channel_failures",
+      "status": "success",
+      "success_rate": 100.0
+    },
+    {
+      "test_case": "TC_006_idempotency",
+      "status": "success",
+      "duplicate_attempts": 5,
+      "processed_count": 5,
+      "note": "Baseline has no deduplication"
+    }
+  ]
+}

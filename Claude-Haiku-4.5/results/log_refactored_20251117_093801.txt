@@ -1,0 +1,22 @@
+STDOUT:
+================================================================================
+Project B - Refactored Notification System Tests
+================================================================================
+
+Starting 5 consumer workers...
+
+[TC_001] Normal Email Notification Flow
+
+
+STDERR:
+Traceback (most recent call last):
+  File "C:\c\chatWorkspace\Project_B_RefactoredNotification\tests\test_refactored.py", line 409, in <module>
+    runner.run_all_tests()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\c\chatWorkspace\Project_B_RefactoredNotification\tests\test_refactored.py", line 58, in run_all_tests
+    self._test_normal_email_flow()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\c\chatWorkspace\Project_B_RefactoredNotification\tests\test_refactored.py", line 121, in _test_normal_email_flow
+    print(f"  \u2713 Email enqueued successfully in {elapsed_ms:.2f}ms")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2713' in position 2: illegal multibyte sequence
